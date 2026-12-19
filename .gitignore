@@ -1,0 +1,22 @@
+# macOS system files
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# Build & release artifacts
+LangCaret.app/
+dist/
+build/
+.build/
+.swiftpm/
+DerivedData/
+*.dmg
+*.zip
+*.pkg
+
+# IDE & editor files
+.vscode/
+.idea/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
