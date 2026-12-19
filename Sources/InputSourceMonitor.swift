@@ -17,22 +17,11 @@ struct LanguageInfo: Equatable {
     let isRTL: Bool
 
     var accentColor: NSColor {
-        switch category {
-        case .english:
-            return NSColor(srgbRed: 0.04, green: 0.52, blue: 1.0, alpha: 1.0) // Vivid Blue
-        case .arabic:
-            return NSColor(srgbRed: 1.0, green: 0.23, blue: 0.19, alpha: 1.0) // Vivid Red
-        case .other:
-            return NSColor(srgbRed: 0.18, green: 0.78, blue: 0.35, alpha: 1.0) // Vivid Green
-        }
+        AppSettings.shared.color(for: self)
     }
 
-    var colorNameArabic: String {
-        switch category {
-        case .english: return "أزرق"
-        case .arabic:  return "أحمر"
-        case .other:   return "أخضر"
-        }
+    var hexSummary: String {
+        accentColor.hexString
     }
 }
 
@@ -79,7 +68,34 @@ final class InputSourceMonitor {
                 isRTL: false
             )
         }
+        return parseInputSource(source)
+    }
 
+    /// Lists all enabled keyboard input sources currently configured in macOS System Settings
+    static func listEnabledKeyboardInputSources() -> [LanguageInfo] {
+        let filter: NSDictionary = [
+            kTISPropertyInputSourceCategory as String: kTISCategoryKeyboardInputSource as Any,
+            kTISPropertyInputSourceIsSelectCapable as String: kCFBooleanTrue as Any,
+            kTISPropertyInputSourceIsEnabled as String: kCFBooleanTrue as Any
+        ]
+        guard let cfList = TISCreateInputSourceList(filter, false)?.takeRetainedValue() else {
+            return [detectCurrentLanguage()]
+        }
+        let array = cfList as NSArray
+        var seen = Set<String>()
+        var results: [LanguageInfo] = []
+        for item in array {
+            let src = item as! TISInputSource
+            let info = parseInputSource(src)
+            if !info.sourceID.isEmpty && !seen.contains(info.sourceID) {
+                seen.insert(info.sourceID)
+                results.append(info)
+            }
+        }
+        return results.isEmpty ? [detectCurrentLanguage()] : results
+    }
+
+    private static func parseInputSource(_ source: TISInputSource) -> LanguageInfo {
         let sourceID = stringProperty(source, key: kTISPropertyInputSourceID) ?? ""
         let localizedName = stringProperty(source, key: kTISPropertyLocalizedName) ?? sourceID
         let languages = arrayProperty(source, key: kTISPropertyInputSourceLanguages)
@@ -113,7 +129,7 @@ final class InputSourceMonitor {
             )
         }
 
-        // Other languages (Green)
+        // Other languages
         let (code, emoji, isRTL) = mapOtherLanguage(primaryLang: primaryLang, sourceID: lowerID, name: lowerName)
         return LanguageInfo(
             sourceID: sourceID,

@@ -22,6 +22,7 @@ swiftc \
   "$PROJECT_DIR/Sources/InputSourceMonitor.swift" \
   "$PROJECT_DIR/Sources/CaretTracker.swift" \
   "$PROJECT_DIR/Sources/OverlayWindow.swift" \
+  "$PROJECT_DIR/Sources/SettingsWindow.swift" \
   "$PROJECT_DIR/Sources/AppDelegate.swift" \
   "$PROJECT_DIR/Sources/main.swift" \
   -o "$MACOS_DIR/$APP_NAME"

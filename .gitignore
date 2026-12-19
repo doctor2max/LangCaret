@@ -14,6 +14,7 @@ DerivedData/
 *.dmg
 *.zip
 *.pkg
+*.mp4
 
 # IDE & editor files
 .vscode/

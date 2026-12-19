@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let caretTracker = CaretTracker()
     private let overlay = OverlayController()
     private let settings = AppSettings.shared
+    private lazy var settingsWindowController = SettingsWindowController()
 
     private var pollTimer: Timer?
     private var keyMonitor: Any?
@@ -66,7 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         button.image = image
         button.imagePosition = .imageLeading
         button.attributedTitle = title
-        button.toolTip = "LangCaret — \(lang.localizedName) (\(lang.colorNameArabic))"
+        button.toolTip = "LangCaret — \(lang.localizedName) (\(lang.hexSummary))"
     }
 
     private func updateMenu() {
@@ -75,7 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let trusted = CaretTracker.isAccessibilityTrusted(prompt: false)
 
         // Header status
-        let statusTitle = "اللغة الحالية: \(lang.emoji) \(lang.localizedName) (\(lang.colorNameArabic))"
+        let statusTitle = "اللغة الحالية: \(lang.emoji) \(lang.localizedName) (\(lang.hexSummary))"
         let headerItem = NSMenuItem(title: statusTitle, action: nil, keyEquivalent: "")
         headerItem.isEnabled = false
         menu.addItem(headerItem)
@@ -91,6 +92,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         menu.addItem(.separator())
+
+        // Color Settings Window
+        let colorSettingsItem = NSMenuItem(
+            title: "🎨 الإعدادات وتخصيص ألوان اللغات...",
+            action: #selector(openColorSettings),
+            keyEquivalent: ","
+        )
+        colorSettingsItem.target = self
+        menu.addItem(colorSettingsItem)
 
         // Enable / Pause toggle
         let toggleItem = NSMenuItem(
@@ -270,6 +280,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     // MARK: - Actions
+
+    @objc private func openColorSettings() {
+        settingsWindowController.showWindowAndRefresh()
+    }
 
     @objc private func toggleEnabled() {
         settings.isEnabled.toggle()
